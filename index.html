@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIDALITY</title>
+<style>
+/* ======== RESET & BASE ======== */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:linear-gradient(135deg,#e0f7f5,#f5fafd);overflow-x:hidden;}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:120px 20px;opacity:0;transform:translateY(30px);transition:1s;}
+section.active-section{opacity:1;transform:translateY(0);}
+h1{color:#009688;margin:20px 0;font-size:2.2rem;}
+p{color:#555;margin-bottom:20px;font-size:1.1rem;}
+
+/* ======== LOADER ======== */
+#loader{position:fixed;width:100%;height:100%;background:#009688;display:flex;justify-content:center;align-items:center;color:white;font-size:36px;z-index:9999;animation:fadeOut 1s forwards;animation-delay:0.5s;}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+
+/* ======== NAVBAR ======== */
+nav{position:fixed;top:0;width:100%;height:70px;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:0 30px;box-shadow:0 5px 20px rgba(0,0,0,0.1);z-index:1000;}
+.logo{font-size:28px;color:#009688;font-weight:bold;}
+.nav-links{display:flex;gap:25px;align-items:center;}
+.nav-links a{text-decoration:none;color:#333;font-weight:600;transition:0.3s;}
+.nav-links a:hover,.nav-links a.active{color:#00796b;}
+.cart{background:#009688;color:white;padding:6px 12px;border-radius:20px;font-size:14px;cursor:pointer;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.hamburger div{width:25px;height:3px;background:#009688;border-radius:2px;}
+@media(max-width:768px){
+.nav-links{display:none;flex-direction:column;width:100%;background:white;position:absolute;top:70px;left:0;transition:0.5s;}
+.nav-links.show{display:flex;}
+.hamburger{display:flex;}
+}
+
+/* ======== BUTTONS ======== */
+.deliveryBtn{background:linear-gradient(45deg,#ff7e5f,#feb47b);color:white;border:none;padding:12px 25px;border-radius:25px;font-weight:bold;transition:0.3s;cursor:pointer;}
+.deliveryBtn:hover{transform:scale(1.1) rotate(-2deg);}
+.submitBtn{background:linear-gradient(45deg,#6a11cb,#2575fc);color:white;border:none;padding:12px 25px;border-radius:25px;font-weight:bold;transition:0.3s;cursor:pointer;}
+.submitBtn:hover{transform:scale(1.1) rotate(2deg);}
+
+/* ======== PRODUCTS ======== */
+.products{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:20px;}
+.card{background:white;padding:20px;width:180px;border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,0.1);position:relative;transition:0.3s;cursor:pointer;}
+.card:hover{transform:translateY(-10px) scale(1.05);box-shadow:0 20px 40px rgba(0,0,0,0.2);}
+.card h3{color:#009688;margin-bottom:8px;}
+.card p{font-weight:bold;margin-bottom:8px;}
+.quantity{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.quantity button{width:30px;height:30px;background:#009688;color:white;border:none;border-radius:50%;cursor:pointer;}
+.quantity span{font-weight:bold;}
+.addToCartBtn{width:100%;padding:8px 0;border-radius:20px;background:#00796b;color:white;cursor:pointer;transition:0.3s;}
+.addToCartBtn:hover{background:#004d40;transform:scale(1.05);}
+
+/* ======== CART MODAL ======== */
+.cart-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:white;padding:30px;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,0.25);text-align:center;transition:0.4s;z-index:2000;width:90%;max-width:400px;}
+.cart-modal.active{transform:translate(-50%,-50%) scale(1);}
+.cart-modal button{margin-top:15px;padding:10px 20px;border:none;border-radius:20px;background:#009688;color:white;cursor:pointer;}
+
+/* ======== POPUP ======== */
+.popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:white;padding:30px;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,0.25);text-align:center;transition:0.4s;z-index:2000;}
+.popup.active{transform:translate(-50%,-50%) scale(1);}
+.popup button{margin:10px;padding:10px 20px;border:none;border-radius:20px;background:#009688;color:white;cursor:pointer;}
+
+/* ======== FORM ======== */
+form{display:flex;flex-direction:column;gap:15px;width:100%;max-width:400px;margin-top:20px}
+input,textarea{padding:10px;border-radius:8px;border:1px solid #ccc}
+.success{color:green;margin-top:10px;display:none;}
+
+/* ======== FLY TO CART ANIMATION ======== */
+.fly{position:absolute;z-index:9999;transition:all 0.8s ease-in-out;}
+</style>
+</head>
+<body>
+
+<div id="loader">SAIDALITY</div>
+
+<nav>
+  <div class="logo">SAIDALITY</div>
+  <div class="hamburger" onclick="toggleMenu()"><div></div><div></div><div></div></div>
+  <div class="nav-links">
+    <a href="#home" class="nav-link">HOME</a>
+    <a href="#about" class="nav-link">ABOUT</a>
+    <a href="#delivery" class="nav-link">DELIVARY</a>
+    <a href="#diff" class="nav-link">DIFFISIONSY</a>
+    <div class="cart" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+  </div>
+</nav>
+
+<section id="home" class="active-section">
+  <h1>Our Medicines</h1>
+  <div class="products" id="productList"></div>
+</section>
+
+<section id="about">
+  <h1>ABOUT</h1>
+  <p>Welcome! You will find all your medicine needs here, even missing medicine, we deliver fast.</p>
+</section>
+
+<section id="delivery">
+  <h1>DELIVARY</h1>
+  <p>Contact us for inquiries</p>
+  <button class="deliveryBtn" onclick="openPopup()">Contact Us</button>
+</section>
+
+<div class="popup" id="contactPopup">
+  <h3>Choose communication method</h3>
+  <button onclick="window.open('https://wa.me/201112841647')">WhatsApp</button>
+  <button onclick="window.location.href='tel:01112841647'">Phone Call</button>
+  <button onclick="closePopup()">Close</button>
+</div>
+
+<section id="diff">
+  <h1>Request Missing Medicine</h1>
+  <form onsubmit="sendToWhatsApp(event)">
+    <input type="text" id="name" placeholder="Your Name" required>
+    <input type="text" id="phone" placeholder="WhatsApp Number" required>
+    <textarea id="medicine" placeholder="Medicine Name" required></textarea>
+    <button type="submit" class="submitBtn">Submit</button>
+  </form>
+  <div class="success" id="successMsg">Successfully Sent ✔</div>
+</section>
+
+<div id="cartModal" class="cart-modal">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+  <p>Total: <span id="totalPrice">0</span> EGP</p>
+  <button onclick="closeCart()">Close</button>
+</div>
+
+<script>
+// ======== JS ========
+window.addEventListener("load",()=>{
+  setTimeout(()=>{
+    document.getElementById("loader").style.display="none";
+    // SHOW medicines section immediately on load
+    document.querySelector("#home").classList.add("active-section"); 
+  },500);
+});
+
+function toggleMenu(){document.querySelector(".nav-links").classList.toggle("show");}
+function openPopup(){document.getElementById("contactPopup").classList.add("active");}
+function closePopup(){document.getElementById("contactPopup").classList.remove("active");}
+
+let cartItemsArray=[]; 
+function toggleCart(){document.getElementById("cartModal").classList.toggle("active");}
+function closeCart(){document.getElementById("cartModal").classList.remove("active");}
+function updateCart(){
+  document.getElementById("cartCount").innerText=cartItemsArray.length;
+  let cartDiv=document.getElementById("cartItems"); cartDiv.innerHTML="";
+  let total=0;
+  cartItemsArray.forEach((item,index)=>{
+    total+=item.price*item.qty;
+    cartDiv.innerHTML+=`<div>${item.name} - ${item.price} x 
+    <input type="number" value="${item.qty}" min="1" onchange="changeQty(${index},this.value)"/> 
+    <button onclick="removeFromCart(${index})">Remove</button></div>`;
+  });
+  document.getElementById("totalPrice").innerText=total;
+}
+function removeFromCart(i){cartItemsArray.splice(i,1);updateCart();}
+function changeQty(i,val){cartItemsArray[i].qty=parseInt(val);updateCart();}
+
+function sendToWhatsApp(e){
+  e.preventDefault();
+  let name=document.getElementById("name").value;
+  let phone=document.getElementById("phone").value;
+  let medicine=document.getElementById("medicine").value;
+  let msg=`Request Medicine:%0AName: ${name}%0APhone: ${phone}%0AMedicine: ${medicine}`;
+  document.getElementById("successMsg").style.display="block";
+  setTimeout(()=>{window.open("https://wa.me/201003045895?text="+msg,'_blank')},1000);
+}
+
+const sections=document.querySelectorAll("section");
+const links=document.querySelectorAll(".nav-links a");
+links.forEach(a=>{a.addEventListener("click",()=>{
+  sections.forEach(s=>s.classList.remove("active-section"));
+  document.querySelector(a.getAttribute("href")).classList.add("active-section");
+});});
+
+// ======== MEDICINES LIST ========
+const medicines=[
+  {name:"Paracetamol",price:15},{name:"Ibuprofen",price:20},{name:"Amoxicillin",price:35},
+  {name:"Ciprofloxacin",price:40},{name:"Azithromycin",price:50},{name:"Loratadine",price:25},
+  {name:"Cimetidine",price:30},{name:"Metformin",price:45},{name:"Omeprazole",price:28},{name:"Diclofenac",price:32},
+  {name:"Phenylephrine",price:18},{name:"Norfloxacin",price:42},{name:"Panadol Syrup",price:22},{name:"Ventolin",price:35},{name:"Digoxin",price:38},
+  {name:"Omeraz",price:30},{name:"Amox 500",price:33},{name:"Losartan",price:40},{name:"Captopril",price:36},{name:"Atorvastatin",price:45},
+  {name:"Fluoxetine",price:25},{name:"Oxytocin",price:30},{name:"Paracetamol 650",price:20},{name:"Metformin XR",price:50},{name:"Cimetidine 200",price:28},
+  {name:"Loratadine 10",price:25},{name:"Azithromycin 250",price:38},{name:"Diclofenac 50",price:30},{name:"Phenylephrine Syrup",price:22},{name:"Norfloxacin 500",price:42},
+  {name:"Panadol Tablets",price:20},{name:"Ventolin Syrup",price:35},{name:"Digoxin 250",price:38},{name:"Omeraz 20",price:30},{name:"Amox 250",price:33},
+  {name:"Losartan 50",price:40},{name:"Captopril 25",price:36},{name:"Atorvastatin 20",price:45},{name:"Fluoxetine 20",price:25},{name:"Oxytocin 10",price:30},
+  {name:"Paracetamol 500",price:15},{name:"Ibuprofen 400",price:20},{name:"Amoxicillin 250",price:35},{name:"Ciprofloxacin 250",price:40},{name:"Azithromycin 500",price:50},
+  {name:"Loratadine 5",price:25},{name:"Cimetidine 100",price:30},{name:"Metformin 500",price:45},{name:"Omeprazole 20",price:28},{name:"Diclofenac 25",price:32}
+];
+let quantities=Array(medicines.length).fill(1);
+const productList=document.getElementById("productList");
+medicines.forEach((med,index)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<h3>${med.name}</h3><p>${med.price} EGP</p>
+  <div class="quantity"><button onclick="decreaseQty(${index})">-</button><span id="qty${index}">1</span><button onclick="increaseQty(${index})">+</button></div>
+  <button class="addToCartBtn" onclick="addMedicineToCart(${index},this)">Add to Cart</button>`;
+  productList.appendChild(card);
+});
+
+function increaseQty(i){quantities[i]++;document.getElementById("qty"+i).innerText=quantities[i];}
+function decreaseQty(i){if(quantities[i]>1){quantities[i]--;document.getElementById("qty"+i).innerText=quantities[i];}}
+
+function addMedicineToCart(i,btn){
+  const med=medicines[i];
+  const qty=quantities[i];
+  cartItemsArray.push({name:med.name,price:med.price,qty:qty});
+  updateCart();
+  // FLY animation
+  const flyer=document.createElement("div");
+  flyer.className="fly"; flyer.innerText=med.name;
+  document.body.appendChild(flyer);
+  const rect=btn.getBoundingClientRect();
+  flyer.style.left=rect.left+"px"; flyer.style.top=rect.top+"px";
+  flyer.style.background="#009688"; flyer.style.color="white"; flyer.style.padding="5px 10px"; flyer.style.borderRadius="8px";
+  const cartRect=document.querySelector(".cart").getBoundingClientRect();
+  setTimeout(()=>{
+    flyer.style.left=cartRect.left+"px";
+    flyer.style.top=cartRect.top+"px";
+    flyer.style.opacity="0";
+    flyer.style.transform="scale(0.3)";
+  },10);
+  setTimeout(()=>{document.body.removeChild(flyer)},800);
+}
+</script>
+</body>
+</html>
